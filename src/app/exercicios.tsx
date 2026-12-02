@@ -22,6 +22,7 @@ const EXERCICIOS = [
     { nome: 'Exercício 4.3', Componente: Exercicio4_3 },
     { nome: 'Exercício 4.4', Componente: Exercicio4_4 },
     { nome: 'Exercício 6', Componente: Exercicio06 },
+    { nome: 'Exercício 6_2', Componente: Exercicio06_2 },
     { nome: 'Atividade 1', Componente: Atividade1 },
     { nome: 'Atividade 2', Componente: Atividade2 }
 ];

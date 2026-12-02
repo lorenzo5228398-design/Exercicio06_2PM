@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { Button, FlatList, StyleSheet, Text, TextInput, View } from "react-native";
+import {
+  Button,
+  FlatList,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 type Produto = {
   nome: string;
@@ -14,9 +22,11 @@ export default function Exercicio06() {
     { nome: "Trento Bites", preco: 8.9 },
     { nome: "Tomate KG", preco: 21.9 },
   ];
-  const [nome, setNome] = useState<string>('');
-  const [preco, setPreco] = useState<string>('');
 
+  const [nome, setNome] = useState<string>("");
+  const [preco, setPreco] = useState<string>("");
+  const [novaLista, setNovaLista] = useState<Produto[]>(listaProdutos);
+  const [selecionados, setSelecionados] = useState<Produto[]>([]);
 
   function adicionarProduto() {
     const precoNumerico = Number(preco.replace(",", "."));
@@ -35,20 +45,21 @@ export default function Exercicio06() {
     setPreco("");
   }
 
-
-
   function removerProduto(prod: Produto) {
-
-    const lista = novaLista.filter((item) => item !== prod)
-
-    setNovaLista(lista)
-
+    const lista = novaLista.filter((item) => item !== prod);
+    setNovaLista(lista);
   }
 
-  const [novaLista, setNovaLista] = useState<Produto[]>(listaProdutos);
+  function selecionarProduto(prod: Produto) {
+    if (selecionados.includes(prod)) {
+      setSelecionados(selecionados.filter((item) => item !== prod));
+    } else {
+      setSelecionados([...selecionados, prod]);
+    }
+  }
 
   return (
-    <View >
+    <View>
       <TextInput
         value={nome}
         placeholder="Digite o nome "
@@ -59,69 +70,70 @@ export default function Exercicio06() {
         placeholder="Digite o preço "
         onChangeText={setPreco}
       />
-      <Button
-        title="Adicionar"
-        onPress={adicionarProduto}
-      />
+      <Button title="Adicionar" onPress={adicionarProduto} />
+
       <FlatList
         style={styles.lista}
         data={novaLista}
         renderItem={(item) => {
+          const estaSelecionado = selecionados.includes(item.item);
+
           return (
-            <View style={styles.card}>
+            <TouchableOpacity
+              onPress={() => selecionarProduto(item.item)}
+              style={
+                estaSelecionado
+                  ? [styles.card, styles.selecionado]
+                  : styles.card
+              }
+            >
               <View>
                 <Text style={styles.texto}>Nome: {item.item.nome}</Text>
-                <Text style={styles.texto}> Preço: {item.item.preco.toFixed(2)}</Text>
+                <Text style={styles.texto}>
+                  {" "}
+                  Preço: {item.item.preco.toFixed(2)}
+                </Text>
               </View>
-              <View style={{ justifyContent: 'center' }}>
+              <View style={{ justifyContent: "center" }}>
                 <Button
                   title="Lixeirinha"
-                  color={'red'}
-                  onPress={() => { removerProduto(item.item) }} />
+                  color={"red"}
+                  onPress={() => {
+                    removerProduto(item.item);
+                  }}
+                />
               </View>
-
-            </View>
+            </TouchableOpacity>
           );
         }}
-        ListHeaderComponent={() => {
-          return (
-            <View>
-              <Text style={styles.titulo}>Lista de Produtos</Text>
-
-            </View>
-
-          );
-        }}
-        ListFooterComponent={() => {
-          return <Text>{novaLista.length} produto(s)</Text>;
-        }}
-        ItemSeparatorComponent={() => {
-          return <View style={styles.separador}></View>;
-        }}
-        ListEmptyComponent={() => {
-          return (
-            <Text
-              style={styles.texto}>
-              A lista está vazia, não tá vendo?
-            </Text>
-          )
-        }
-        }
+        ListHeaderComponent={() => (
+          <View>
+            <Text style={styles.titulo}>Lista de Produtos</Text>
+          </View>
+        )}
+        ListFooterComponent={() => <Text>{novaLista.length} produto(s)</Text>}
+        ItemSeparatorComponent={() => <View style={styles.separador}></View>}
+        ListEmptyComponent={() => (
+          <Text style={styles.texto}>A lista está vazia, não tá vendo?</Text>
+        )}
       />
     </View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
   lista: {
-    marginBottom: 200
+    marginBottom: 200,
   },
   card: {
     borderWidth: 2,
     borderRadius: 5,
     padding: 5,
-    flexDirection: 'row',
-    justifyContent: 'space-between'
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  selecionado: {
+    backgroundColor: "lightblue",
   },
   texto: {
     fontSize: 20,
